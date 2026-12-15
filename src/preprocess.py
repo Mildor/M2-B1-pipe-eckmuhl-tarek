@@ -29,15 +29,53 @@ from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 # ce choix dans ton notebook ET ton audit.md.
 
 NUMERIC_FEATURES: list[str] = [
-    # ex. "duration_months", "credit_amount", "age", ...
+    "duration_months",
+    "credit_amount",
+    "installment_rate_pct_income",
+    "residence_since_years",
+    "age",
+    "n_existing_credits",
+    "n_people_liable",
 ]
 ORDINAL_FEATURES: dict[str, list[str]] = {
-    # ex. "savings_account": ["< 100 DM", "100-500 DM", "500-1000 DM",
-    #                         ">= 1000 DM", "unknown / no savings"],
-    # Note : l'ordre des modalités encode la sémantique.
+    "checking_account_status": [
+        "no checking account",
+        "< 0 DM",
+        "0 to 200 DM",
+        ">= 200 DM / salary assignments",
+    ],
+    "savings_account": [
+        "unknown / no savings",
+        "< 100 DM",
+        "100-500 DM",
+        "500-1000 DM",
+        ">= 1000 DM",
+    ],
+    "employment_since": [
+        "unemployed",
+        "< 1 year",
+        "1-4 years",
+        "4-7 years",
+        ">= 7 years",
+    ],
+    "job": [
+        "unemployed / unskilled non-resident",
+        "unskilled resident",
+        "skilled employee / official",
+        "management / self-employed / highly qualified",
+    ],
+    "customer_segment": ["basic", "plus", "premium", "private"],
 }
 CATEGORICAL_FEATURES: list[str] = [
-    # ex. "purpose", "housing", "telephone", ...
+    "credit_history",
+    "purpose",
+    "personal_status_sex",
+    "other_debtors",
+    "property",
+    "other_installment_plans",
+    "housing",
+    "telephone",
+    "foreign_worker",
 ]
 TARGET_COLUMN: str = "credit_risk"
 TARGET_MAPPING: dict[str, int] = {"good_credit": 0, "bad_credit": 1}
@@ -51,17 +89,15 @@ def load_dataset(path: Path) -> tuple[pd.DataFrame, pd.Series]:
     — sois explicite sur tes choix.
     """
     df = pd.read_csv(path)
-    # TODO (tâche 5 bis — geste « adapter ») : un complément arrive en cours de
-    # mission → data/german_credit_supplement.csv (colonne `customer_segment`,
-    # même ordre de lignes). Charge-le, joins-le ici par position, décide de sa
-    # nature (numérique / ordinale / nominale ?) et ajoute-la à la BONNE liste
-    # de features ci-dessus. N'oublie pas ses ~4 % de manquants.
-    # (À toi de trouver comment charger et joindre ce complément — c'est le geste « adapter ».)
+    supplement_path = path.parent / "german_credit_supplement.csv"
+    supplement = pd.read_csv(supplement_path)
+    df = pd.concat([df, supplement], axis=1)
     y = df[TARGET_COLUMN].map(TARGET_MAPPING)
     if y.isna().any():
         unknown = df.loc[y.isna(), TARGET_COLUMN].unique().tolist()
         raise ValueError(f"Cible non mappée : {unknown}")
-    all_features = NUMERIC_FEATURES + list(ORDINAL_FEATURES) + CATEGORICAL_FEATURES
+    all_features = NUMERIC_FEATURES + \
+        list(ORDINAL_FEATURES) + CATEGORICAL_FEATURES
     missing = [c for c in all_features if c not in df.columns]
     if missing:
         raise KeyError(f"Colonnes attendues absentes du CSV : {missing}")
