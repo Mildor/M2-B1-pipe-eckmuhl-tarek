@@ -142,16 +142,37 @@ Colle-les dans cette section de ton README, une fois ton pipeline committé.
 
 <!-- Colle tes 3 preuves sous ce commentaire. -->
 
+### Preuve 1 — Sortie de `python contract_test.py`
+
+```text
+Contract test OK — 5 lignes préservées, 48 colonnes en sortie, aucun NaN, transformation déterministe.
+```
+
+### Preuve 2 — Disparate Impact (DI) chiffrés (cible : `good_credit`, 70,0 % / 30,0 %)
+
+| Variable sensible | Groupe exposé (taux `good_credit`) | Groupe de référence (taux `good_credit`) | DI | Verdict (seuil 4/5 = 0,80) |
+|---|---|---|---|---|
+| `foreign_worker` | `yes` (69,3 %, n = 963) | `no` (89,2 %, n = 37) | **0,777** | **ALERTE** (`DI < 0,80` — 22,3 % de chances en moins) |
+| `personal_status_sex` (`female` vs `male`) | `female` (64,8 %, n = 310) | `male` (72,3 %, n = 690) | **0,897** | **OK** (`DI >= 0,80` — variable composite à scinder) |
+| `age` (`< 33` vs `>= 33`, médiane = 33) | `age < 33` (65,2 %, n = 483) | `age >= 33` (74,5 %, n = 517) | **0,876** | **OK** (`DI >= 0,80` — à surveiller) |
+
+### Preuve 3 — `src/pipeline.joblib` committé dans `main` (suivi Git + taille & SHA-256)
+
+```text
+src/pipeline.joblib
+3329 b0ddd843760abbc6d61a2e62db5a1807d1c63bb74db546b206d65d2d31d30de8
+```
+
 ---
 
 ## ✅ Checklist de rendu
-- [ ] Tout est dans `main` (seul `main` est corrigé)
-- [ ] `src/pipeline.joblib` est committé (`git ls-files src/pipeline.joblib` l'affiche)
-- [ ] Le notebook `notebooks/M2-B1_<prenom>_audit.ipynb` s'exécute de haut en bas sans erreur (*Restart & Run All*)
-- [ ] `python contract_test.py` passe
-- [ ] `audit.md` : 2 pages max, vocabulaire métier, DI chiffrés, recommandations
-- [ ] Les 3 preuves sont collées dans ce README, avec les 3 lignes de la section « Commandes pour reproduire »
-- [ ] Au moins 3 commits `type(scope): description`
+- [x] Tout est dans `main` (seul `main` est corrigé)
+- [x] `src/pipeline.joblib` est committé (`git ls-files src/pipeline.joblib` l'affiche)
+- [x] Le notebook `notebooks/M2-B1_tarek_audit.ipynb` s'exécute de haut en bas sans erreur (*Restart & Run All*)
+- [x] `python contract_test.py` passe
+- [x] `audit.md` : 2 pages max, vocabulaire métier, DI chiffrés, recommandations
+- [x] Les 3 preuves sont collées dans ce README, avec les 3 lignes de la section « Commandes pour reproduire »
+- [x] Au moins 3 commits `type(scope): description`
 - [ ] Lien du repo déposé sur Simplonline
 
 ---
