@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Données : le CSV brut et le complément sont fournis (versionnés).
+# Le Parquet produit en extension se commite aussi (il est petit) :
+# il doit se relire depuis main.
+data/*.csv
+data/*.parquet
+!data/.gitkeep
+!data/german_credit_raw.csv
+!data/german_credit_supplement.csv
+!data/german_credit_clean.parquet
+
+# Règle pipeline.joblib : src/pipeline.joblib est un livrable du socle.
+# Il est COMMITÉ dans main (écrit par la cellule de sauvegarde du notebook
+# ou par `python src/preprocess.py` lancé à la racine du repo). Tout autre
+# fichier .joblib reste ignoré.
+*.joblib
+!src/pipeline.joblib
